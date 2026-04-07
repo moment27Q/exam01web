@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Gestión de Items</title>
+
+<style>
+    body {
+        font-family: Arial;
+        background: #f4f6f9;
+        margin: 0;
+    }
+
+    header {
+        background: #007bff;
+        color: white;
+        padding: 15px;
+        text-align: center;
+        font-size: 22px;
+    }
+
+    nav {
+        background: #0056b3;
+        padding: 10px;
+        text-align: center;
+    }
+
+    nav button {
+        margin: 5px;
+        padding: 10px;
+        border: none;
+        border-radius: 5px;
+        background: white;
+        cursor: pointer;
+    }
+
+    .container {
+        width: 80%;
+        margin: 20px auto;
+    }
+
+    .card {
+        background: white;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    input {
+        padding: 10px;
+        margin: 5px;
+        width: 30%;
+    }
+
+    button {
+        padding: 10px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    .btn-success { background: #28a745; color: white; }
+    .btn-warning { background: #ffc107; }
+    .btn-danger { background: #dc3545; color: white; }
+
+    ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    li {
+        background: #fafafa;
+        margin: 10px 0;
+        padding: 15px;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+    🚀 Sistema CRUD de Items
+</header>
+
+<nav>
+    <button onclick="cargar()">📋 Ver todos</button>
+    <button onclick="mostrarFormulario()">➕ Agregar</button>
+</nav>
+
+<div class="container">
+
+    <!-- LISTA -->
+    <div class="card">
+        <h2>Lista de Items</h2>
+        <ul id="lista"></ul>
+    </div>
+
+    <!-- FORMULARIO -->
+    <div class="card" id="formulario">
+        <h2 id="tituloForm">Agregar Item</h2>
+
+        <input type="hidden" id="id">
+
+        <input type="text" id="nombre" placeholder="Nombre">
+        <input type="text" id="descripcion" placeholder="Descripción">
+
+        <br>
+
+        <button class="btn-success" onclick="guardar()">Guardar</button>
+        <button class="btn-warning" onclick="limpiar()">Cancelar</button>
+    </div>
+
+</div>
+
+<script>
+    async function cargar() {
+        const res = await fetch('http://localhost:3000/items');
+        const data = await res.json();
+
+        const lista = document.getElementById('lista');
+        lista.innerHTML = '';
+
+        data.forEach(item => {
+            const li = document.createElement('li');
+
+            li.innerHTML = `
+                <span><strong>${item.nombre}</strong> - ${item.descripcion}</span>
+                <div>
+                    <button onclick="editar(${item.id}, '${item.nombre}', '${item.descripcion}')">✏️</button>
+                    <button class="btn-danger" onclick="eliminar(${item.id})">🗑️</button>
+                </div>
+            `;
+
+            lista.appendChild(li);
+        });
+    }
+
+    function mostrarFormulario() {
+        limpiar();
+        document.getElementById('tituloForm').innerText = "Agregar Item";
+    }
+
+    function editar(id, nombre, descripcion) {
+        document.getElementById('id').value = id;
+        document.getElementById('nombre').value = nombre;
+        document.getElementById('descripcion').value = descripcion;
+
+        document.getElementById('tituloForm').innerText = "Editar Item";
+    }
+
+    async function guardar() {
+        const id = document.getElementById('id').value;
+        const nombre = document.getElementById('nombre').value;
+        const descripcion = document.getElementById('descripcion').value;
+
+        if (!nombre || !descripcion) {
+            alert("Completa los campos");
+            return;
+        }
+
+        if (id) {
+            // 🔄 UPDATE
+            await fetch(`http://localhost:3000/items/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre, descripcion })
+            });
+        } else {
+            // ➕ CREATE
+            await fetch('http://localhost:3000/items', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre, descripcion })
+            });
+        }
+
+        limpiar();
+        cargar();
+    }
+
+    async function eliminar(id) {
+        await fetch(`http://localhost:3000/items/${id}`, {
+            method: 'DELETE'
+        });
+
+        cargar();
+    }
+
+    function limpiar() {
+        document.getElementById('id').value = '';
+        document.getElementById('nombre').value = '';
+        document.getElementById('descripcion').value = '';
+    }
+</script>
+
+</body>
+</html>

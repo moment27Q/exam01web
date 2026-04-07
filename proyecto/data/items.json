@@ -1,0 +1,17 @@
+[
+  {
+    "id": 2,
+    "nombre": "Mouse",
+    "descripcion": "Mouse gamer"
+  },
+  {
+    "id": 3,
+    "nombre": "Laptop",
+    "descripcion": "Laptop DELL"
+  },
+  {
+    "id": 3,
+    "nombre": "Test",
+    "descripcion": "Test01"
+  }
+]
